@@ -21,6 +21,9 @@ Full demo video (about a minute): [Demo/SelfBalancingRobotDemo.mp4](Demo/SelfBal
 | --- | --- |
 | `balance_robot_final.ino` | Arduino sketch that runs on the robot |
 | `WiringDiagram.jpg` | Full wiring diagram |
+| `Build_Sheet.pdf` | Bill of materials, print settings, wiring table and assembly steps |
+| `CADFiles/` | Full CAD assembly (STEP), assembly render and the STL files for the 3D-printed frame |
+| `SimulinkModels/` | MATLAB/Simulink model of the robot (see [Simulink models](#simulink-models)) |
 | `Demo/SelfBalancingRobotDemo.mp4` | Hardware demo video |
 | `Demo/demo.gif` | Short clip used above |
 
@@ -31,9 +34,28 @@ Full demo video (about a minute): [Demo/SelfBalancingRobotDemo.mp4](Demo/SelfBal
 | Arduino Uno R3 | Runs the 200 Hz control loop |
 | MPU6050 (GY-521) | Accelerometer + gyro over I2C. The INT pin is not used |
 | L298N dual H-bridge | ENA/ENB jumpers removed so the Uno controls speed with PWM. 5V-EN jumper left on |
-| 2x 12 V DC gear motors with Hall encoders | Encoder A/B channels go to the Uno |
-| 3x 18650 battery holder | Main power |
+| 2x 12 V gear motors with Hall encoders (25GA-370 type) + 65 mm wheels | Encoder A/B channels go to the Uno |
+| 3x 18650 Li-ion cells in a series holder | 11.1 V nominal, 12.6 V full |
 | Rocker switch | Main power switch |
+| 3D-printed frame | Two plates and four spacer tubes, glued together |
+
+The full bill of materials is in [`Build_Sheet.pdf`](Build_Sheet.pdf).
+
+## CAD and 3D printing
+
+![CAD assembly render](CADFiles/CAD_Assembly_Render.png)
+
+The full assembly is in `CADFiles/Self_Balancing_Robot_Assembly.step`. The printed frame is three STL files:
+
+| File | Qty | Print orientation |
+| --- | --- | --- |
+| `Bottom_Plate_x1.stl` | 1 | Flat |
+| `Top_Plate_x1.stl` | 1 | Flat |
+| `Spacer_Tube_x4.stl` | 4 | Standing upright |
+
+**Print settings:** PETG or PLA+, 0.2 mm layers, 4 walls, 30-40% infill, no supports.
+
+**Key dimensions:** the plates are 144 x 100 x 4 mm, and the spacer tubes are 80 mm tall with a 9 mm OD. The wheel centers are 174 mm apart. The motors, wheels and L298N sit on the bottom plate. The Uno, MPU6050 and battery are mounted on the top plate, with the battery underneath it. The IMU sits 103.5 mm above the wheel axle. Step-by-step assembly is in the build sheet.
 
 ## Wiring
 
@@ -110,6 +132,20 @@ Type a command in the Serial Monitor and press Enter:
 | `s0.05` | Set the speed-loop gain (0 = off) |
 
 Values typed this way reset when the Arduino restarts, so write good ones back into the sketch. Our final gains were **Kp = 60, Ki = 80, Kd = 1.5, Ks = 0**. A good order to tune in is Kp first, then Kd to stop the wobble, then Ki for slow drift, and Ks last.
+
+## Simulink models
+
+The `SimulinkModels/` folder has the MATLAB/Simulink side of the project (saved in R2025a).
+
+| File | What it is |
+| --- | --- |
+| `robot_params.m` | Physical parameters (masses, COM heights from the CAD, wheel radius, motor constants), the linearized state-space model, the cascade PID gains and the test conditions |
+| `balance_robot_pid.slx` | Closed-loop balance simulation: nonlinear robot plant, outer wheel-speed PI that sets the tilt reference, inner tilt PID (P+I on the IMU angle, D on the gyro rate), sensor sampling, a one-sample compute delay, the L298N duty limit and a push disturbance |
+| `motor_step_model.slx` | DC motor + wheel model with deadband and back EMF, driven by a PWM ramp and step profile |
+| `swing_model.slx` | The robot body swinging freely as a pendulum, released from 20° |
+| `estimation_defaults.m` | Inputs for the motor step and swing models (PWM profile, release angle, joint damping) |
+
+To run one, keep all five files in the same folder and open the `.slx`. Each model loads `robot_params.m` (plus `estimation_defaults.m` for the motor and swing models) automatically when it opens. Parameters marked `(EST)` in `robot_params.m` are estimates. The sim gains are in volts per radian, so they don't map one-to-one onto the Arduino gains.
 
 ## Credits
 
