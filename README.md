@@ -5,9 +5,9 @@ Howdy!
 My name is Pranav Sundar. This repo is our final project for MXET 375 (Applied Dynamic Systems) at Texas A&M, Fall 2026: a two-wheeled robot that keeps itself upright using an Arduino Uno, an MPU6050 IMU and a PID controller.
 If you have any questions, don't hesitate to reach out!
 
-[![Self balancing robot demo](Demo/demo.gif)](Demo/SelfBalancingRobotDemo.mp4)
+[![Self balancing robot demo](Demo/demo.gif)](Demo/SelfBalancingRobotDemo.mp4?raw=true)
 
-Full demo video: [Demo/SelfBalancingRobotDemo.mp4](Demo/SelfBalancingRobotDemo.mp4)
+Full demo video (about a minute): [Demo/SelfBalancingRobotDemo.mp4](Demo/SelfBalancingRobotDemo.mp4?raw=true)
 
 ## Team
 
